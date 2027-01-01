@@ -113,6 +113,13 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 .placa div{border-top:2px solid var(--tinta);padding-top:6px}.placa b{display:block;font-size:28px;line-height:1.1;font-weight:900}
 .b small{display:block;font-weight:500;font-size:14px}
 .mais summary{font-weight:800;text-decoration:underline;padding:10px 0}.fila{margin-bottom:14px}.mini:disabled{opacity:.35}
+.chk{display:flex;gap:12px;align-items:flex-start;width:100%;min-height:50px;background:none;border:0;padding:4px 0;margin:0 0 14px;text-align:left;font-weight:700}
+.chk i{flex:none;width:30px;height:30px;border:2px solid var(--tinta);border-radius:8px;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:900}
+.chk[aria-checked=true] i{background:var(--tinta);color:var(--papel)}
+.chk small{display:block;font-weight:400;color:var(--cinza);font-size:14px;line-height:1.35}
+.sub{border-left:4px solid var(--tinta);padding-left:12px;margin-bottom:14px}
+.luta{display:block;text-decoration:none;color:#fff;background:#8F1A14;border:3px solid #FFCF33;border-radius:14px;padding:16px}
+.luta b{display:block;color:#FFCF33;font-size:27px;line-height:1.1;font-weight:900;text-transform:uppercase;font-style:italic;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -2453,10 +2460,9 @@ function embaralha(l){l=[...l];for(let i=l.length-1;i>0;i--){const j=sorteio(i+1
 function novaRodada(cfg,pids,usadas,n){
   const cats=(cfg.cats||[]).filter(c=>PALAVRAS[c]);
   const todas=(cats.length?cats:Object.keys(PALAVRAS)).flatMap(c=>PALAVRAS[c].map(p=>[c,p]));
-  let livres=todas.filter(x=>!usadas.includes(x[1])),us=usadas;
-  if(!livres.length){livres=todas;us=usadas.filter(u=>!todas.some(t=>t[1]===u))}
+  const ord=usadas(todas.map(x=>x[1])),livres=[todas.find(x=>x[1]===ord[0])];
   const [cat,par]=livres[sorteio(livres.length)],[a,b]=embaralha(par.split("|"));
-  return {usadas:[...us,par],rodada:{n,modo:cfg.modo,cat,verCat:!!cfg.cat,palavra:a,outra:b,part:pids,
+  return {usadas:[par],rodada:{n,modo:cfg.modo,cat,verCat:!!cfg.cat,palavra:a,outra:b,part:pids,
     imp:embaralha(pids).slice(0,numImp(cfg,pids.length)),comeca:pids[sorteio(pids.length)],
     vot:1,max:numMax(cfg,pids.length),fase:"palavra",seq:0}};
 }
@@ -2524,13 +2530,6 @@ const DIC={
 "Esporte": "Alpinismo|Arco e flecha|Arremesso de peso|Artes marciais|Asa-delta|Atletismo|Automobilismo|Badminton|Balonismo|Basquete|Beach tennis|Beisebol|Biatlo|Bilhar|Bocha|Bodyboard|Boliche|Boxe|Caminhada|Canoagem|Capoeira|Caratê|Ciclismo|Corrida|Corrida de rua|Crossfit|Críquete|Curling|Damas|Dança|Dardo|Decatlo|Equitação|Escalada|Esgrima|Esqui|Esqui aquático|Fisiculturismo|Frescobol|Frisbee|Futebol|Futebol americano|Futebol de areia|Futevôlei|Futsal|Fórmula 1|Ginástica|Ginástica artística|Golfe|Halterofilismo|Handebol|Hipismo|Hóquei|Iatismo|Ioga|Jiu-jitsu|Judô|Karatê|Kart|Kickboxing|Kitesurf|Kung fu|Lacrosse|Lançamento de dardo|Levantamento de peso|Luta|Luta livre|MMA|Maratona|Mergulho|Motociclismo|Motocross|Muay thai|Musculação|Nado|Nado sincronizado|Nascar|Natação|Orientação|Padel|Parapente|Paraquedismo|Parkour|Patinação|Pebolim|Pentatlo|Pesca|Peteca|Pickleball|Pilates|Pingue-pongue|Pole dance|Polo|Polo aquático|Quadribol|Queimada|Rafting|Rali|Rapel|Remo|Rodeio|Rugby|Rúgbi|Salto|Salto com vara|Salto em altura|Salto em distância|Salto ornamental|Sinuca|Skate|Snowboard|Softbol|Squash|Stand up paddle|Sumô|Surfe|Taekwondo|Tiro|Tiro ao alvo|Tiro com arco|Triatlo|Truco|Tênis|Tênis de mesa|UFC|Ultramaratona|Vela|Voleibol|Voo livre|Vôlei|Vôlei de praia|Windsurf|Wrestling|Xadrez|Yoga|Zumba"
 };
 
-const PERSONAGENS={
-"Histórias e folclore":L("Saci-Pererê|Curupira|Iara|Mula sem cabeça|Lobisomem|Boto-cor-de-rosa|Chapeuzinho Vermelho|Lobo Mau|Cinderela|Branca de Neve|Pinóquio|Peter Pan|Rapunzel|Bela Adormecida|Papai Noel|Coelhinho da Páscoa|Fada do Dente|Bicho-papão|Drácula|Frankenstein|Múmia|Robin Hood|Rei Arthur|Aladim|Gênio da lâmpada|Sereia|Dragão|Bruxa|Zumbi|Pirata"),
-"Famosos da história":L("Santos Dumont|Albert Einstein|Cleópatra|Dom Pedro I|Tiradentes|Leonardo da Vinci|Pelé|Ayrton Senna|Napoleão|Isaac Newton|Marie Curie|Charles Chaplin|Tarsila do Amaral|Beethoven|Mozart|Pedro Álvares Cabral|Princesa Isabel|Monteiro Lobato|Machado de Assis|Galileu Galilei|William Shakespeare|Júlio César|Carmen Miranda|Oscar Niemeyer"),
-"Animais":L("Girafa|Preguiça|Tamanduá|Capivara|Pinguim|Canguru|Camelo|Tartaruga|Polvo|Tubarão|Pavão|Coruja|Morcego|Galinha|Porco|Bicho-preguiça|Onça-pintada|Arara|Jacaré|Formiga|Abelha|Hipopótamo|Avestruz|Gambá"),
-"Profissões":L("Astronauta|Bombeiro|Dentista|Palhaço|Mágico|Padeiro|Juiz de futebol|Piloto de avião|Carteiro|Professor|Cabeleireiro|Detetive|Pescador|Cozinheiro|Garçom|Motorista de ônibus|Veterinário|Cantor|Jardineiro|Policial|Eletricista|Salva-vidas"),
-"Coisas de casa":L("Geladeira|Vassoura|Televisão|Travesseiro|Chuveiro|Micro-ondas|Escova de dentes|Papel higiênico|Sofá|Ventilador|Espelho|Panela de pressão|Despertador|Tapete|Liquidificador|Controle remoto|Chinelo|Guarda-chuva|Fogão|Máquina de lavar")
-};
 const PERGUNTAS=L("dormiria no meio do cinema?|esqueceria o próprio aniversário?|se perderia dentro de um shopping?|ficaria famoso na internet?|sobreviveria em uma ilha deserta?|gastaria todo o dinheiro em comida?|chegaria atrasado no próprio casamento?|choraria vendo desenho animado?|viraria presidente?|adotaria dez cachorros?|riria na hora errada?|cairia andando em chão plano?|ganharia um reality show?|conversaria com as plantas?|comeria a sobremesa antes do almoço?|mandaria mensagem para a pessoa errada?|deixaria o celular cair no vaso?|passaria o dia inteiro de pijama?|faria amizade em uma fila?|entraria em um avião errado?|moraria fora do Brasil?|venceria um campeonato de dança?|levaria mala demais para um fim de semana?|acreditaria em uma mentira boba?|esconderia o último pedaço de bolo?|queimaria até água?|falaria dormindo?|assustaria todo mundo no escuro?|teria um canal de receitas?|escreveria um livro?|pularia de paraquedas?|gritaria com uma barata?|esqueceria onde estacionou o carro?|cantaria no karaokê a noite toda?|seria escolhido para ir a Marte?|comeria pizza no café da manhã?|começaria uma dieta e desistiria no mesmo dia?|teria um superpoder secreto?|ganharia uma corrida no parque?|contaria uma piada ruim em um velório?|falaria com sotaque depois de uma viagem curta?|trabalharia em um circo?|demoraria mais no banho?|responderia só no dia seguinte?|compraria algo só porque estava em promoção?|teria a casa mais bagunçada?|viraria professor?|perderia a chave de casa hoje?|dormiria com a luz acesa depois de um filme de terror?|sairia de casa com a roupa do avesso?|venceria um concurso de quem come mais?|organizaria a próxima festa?|inventaria uma desculpa para não lavar a louça?|falaria com estranhos no ônibus?|trocaria o nome das pessoas?|seria um ótimo detetive?|ficaria rico primeiro?|abraçaria uma árvore?|leria o manual de instruções inteiro?|acordaria mais cedo nas férias?");
 const STOPCATS=L("Nome|Animal|Comida|Cor|Objeto|Cidade, estado ou país|Profissão|Fruta|Marca|Filme ou série|Parte do corpo|Roupa ou acessório|Esporte|Cantor ou banda|Minha sogra é|Algo que tem na praia");
 const DESENHOS={
@@ -2539,9 +2538,54 @@ medio:L("Farol|Ponte|Castelo|Vulcão|Cachoeira|Elevador|Semáforo|Circo|Skate|Su
 dificil:L("Saudade|Preguiça|Sonho|Susto|Engarrafamento|Lua de mel|Pé de moleque|Aeroporto|Acampamento|Casamento|Tempestade|Furacão|Montanha-russa|Formigueiro|Telescópio|Mapa do tesouro|Eclipse|Insônia|Fofoca|Segredo|Alergia|Gravidade|Labirinto|Equilíbrio|Vergonha|Inveja|Velocidade|Silêncio|Aposentadoria|Entrevista|Trânsito|Feriado|Ressaca|Mudança|Reciclagem|Poluição|Terremoto|Dor de dente|Bicho-papão|Conto de fadas|Cabo de guerra|Estátua viva|Queda de cabelo|Falta de luz|Fim de semana|Segunda-feira|Amigo secreto|Pé frio|Mão de vaca|Cara de pau|Dor de cotovelo|Chá de cadeira|Olho gordo|Banho de chuva|Volta ao mundo|Corrida de saco|Fila de banco|Ensaio de banda|Festa junina|Carnaval")
 };
 const SENHAS={
-facil:L("Praia|Escola|Chocolate|Cachorro|Futebol|Natal|Chuva|Sorvete|Hospital|Avião|Piscina|Bolo|Música|Fogo|Noite|Dinheiro|Professor|Cama|Banho|Verão|Gelo|Café|Livro|Carro|Pizza|Telefone|Gato|Mar|Festa|Médico|Cinema|Flor|Leite|Sapato|Relógio|Vento|Sol|Lua|Rei|Bruxa|Palhaço|Circo|Fazenda|Vaca|Ovo|Pão|Queijo|Peixe|Barco|Ilha|Tubarão|Areia|Montanha|Neve|Casaco|Chapéu|Óculos|Dente|Cabelo|Mão|Coração|Sangue|Osso|Bebê|Avó|Irmão|Amigo|Casamento|Presente|Balão|Vela|Foto|Pintura|Dança|Violão|Corrida|Bicicleta|Trem|Ônibus|Estrada|Ponte|Cidade|Rua|Porta|Janela|Chave|Espelho|Faca|Panela|Fogão|Geladeira|Lixo|Vassoura|Sabão|Toalha|Pijama|Sonho|Susto|Riso|Choro"),
-dificil:L("Saudade|Preguiça|Vizinho|Fofoca|Feriado|Trânsito|Segredo|Promessa|Mudança|Herança|Coragem|Vergonha|Paciência|Inveja|Sorte|Destino|Memória|Silêncio|Fronteira|Eleição|Reunião|Entrevista|Salário|Aposentadoria|Promoção|Desconto|Boleto|Empréstimo|Imposto|Contrato|Assinatura|Carimbo|Passaporte|Alfândega|Bagagem|Turista|Souvenir|Labirinto|Miragem|Eclipse|Terremoto|Gravidade|Oxigênio|Vacina|Alergia|Febre|Curativo|Insônia|Pesadelo|Disfarce|Testemunha|Alarme|Emergência|Resgate|Tesouro|Fantasia|Desfile|Ensaio|Plateia|Aplauso|Sotaque|Dicionário|Provérbio|Rascunho|Borracha|Carona|Atalho|Pedágio|Neblina|Colheita|Enxada|Curral|Tempero|Receita|Sobremesa|Gorjeta|Cardápio|Ressaca|Brinde|Tradição|Superstição|Ferradura|Apelido|Gêmeos|Padrinho|Mesada|Castigo|Recreio|Formatura|Diploma")
+"facil": "Cachorro|Gato|Peixe|Pato|Galinha|Galo|Pintinho|Vaca|Boi|Cavalo|Porco|Ovelha|Cabra|Coelho|Rato|Macaco|Leão|Tigre|Onça|Elefante|Girafa|Zebra|Urso|Lobo|Raposa|Cobra|Jacaré|Sapo|Tartaruga|Tubarão|Baleia|Golfinho|Polvo|Caranguejo|Camarão|Borboleta|Abelha|Formiga|Aranha|Mosca|Mosquito|Barata|Joaninha|Grilo|Minhoca|Caracol|Passarinho|Papagaio|Coruja|Pinguim|Foca|Canguru|Camelo|Hipopótamo|Dinossauro|Dragão|Unicórnio|Morcego|Esquilo|Hamster|Burro|Peru|Pombo|Tucano|Águia|Lagartixa|Panda|Girino|Bezerro|Pônei|Pizza|Bolo|Pão|Queijo|Leite|Ovo|Arroz|Feijão|Macarrão|Carne|Frango|Batata|Batata frita|Cenoura|Tomate|Alface|Milho|Pipoca|Sorvete|Picolé|Chocolate|Bala|Pirulito|Chiclete|Biscoito|Bolacha|Brigadeiro|Pudim|Gelatina|Iogurte|Suco|Água|Refrigerante|Café|Chá|Sopa|Salada|Hambúrguer|Cachorro-quente|Pastel|Coxinha|Banana|Maçã|Uva|Morango|Laranja|Limão|Melancia|Abacaxi|Manga|Pera|Coco|Mamão|Abacate|Melão|Goiaba|Cereja|Mel|Açúcar|Sal|Manteiga|Salsicha|Presunto|Torta|Panqueca|Churrasco|Algodão-doce|Amendoim|Geleia|Sanduíche|Casa|Porta|Janela|Parede|Telhado|Chão|Escada|Quarto|Cozinha|Banheiro|Sala|Quintal|Garagem|Jardim|Cama|Travesseiro|Cobertor|Lençol|Sofá|Cadeira|Mesa|Armário|Gaveta|Espelho|Tapete|Cortina|Lâmpada|Televisão|Geladeira|Fogão|Forno|Panela|Prato|Copo|Garfo|Faca|Colher|Garrafa|Vassoura|Balde|Pano|Lixo|Chuveiro|Sabonete|Xampu|Toalha|Escova de dentes|Pasta de dente|Pente|Privada|Torneira|Chave|Relógio|Telefone|Celular|Computador|Ventilador|Vela|Lanterna|Martelo|Tesoura|Guarda-chuva|Caixa|Sacola|Vaso|Piscina|Rede|Controle remoto|Ferro de passar|Campainha|Escola|Professora|Aluno|Lápis|Caneta|Borracha|Caderno|Livro|Mochila|Estojo|Régua|Cola|Papel|Tinta|Pincel|Giz|Lousa|Mapa|Recreio|Lancheira|Prova|Lição|Desenho|Letra|Número|Biblioteca|Uniforme|Apontador|Canetinha|Massinha|Bola|Boneca|Carrinho|Pipa|Bicicleta|Patins|Skate|Patinete|Balanço|Escorregador|Gangorra|Corda|Peteca|Pião|Quebra-cabeça|Dado|Dominó|Baralho|Videogame|Robô|Urso de pelúcia|Bolinha de gude|Bolha de sabão|Castelo de areia|Esconde-esconde|Pega-pega|Amarelinha|Futebol|Vôlei|Basquete|Natação|Corrida|Dança|Karatê|Cama elástica|Roda-gigante|Carrossel|Fantoche|Ioiô|Estátua|Cabeça|Cabelo|Olho|Nariz|Boca|Orelha|Dente|Língua|Pescoço|Ombro|Braço|Mão|Dedo|Unha|Barriga|Umbigo|Costas|Perna|Joelho|Pé|Coração|Osso|Sangue|Testa|Queixo|Bochecha|Cotovelo|Bigode|Barba|Sobrancelha|Camisa|Camiseta|Calça|Bermuda|Short|Vestido|Saia|Casaco|Blusa|Meia|Sapato|Tênis|Chinelo|Bota|Chapéu|Boné|Gorro|Luva|Cachecol|Óculos|Pijama|Cueca|Calcinha|Maiô|Sunga|Cinto|Botão|Bolsa|Anel|Colar|Brinco|Pulseira|Fantasia|Laço|Coroa|Gravata|Capa|Máscara|Sol|Lua|Estrela|Céu|Nuvem|Chuva|Vento|Neve|Gelo|Raio|Trovão|Arco-íris|Mar|Onda|Praia|Areia|Rio|Lago|Cachoeira|Montanha|Floresta|Árvore|Folha|Flor|Rosa|Girassol|Grama|Semente|Fruta|Pedra|Terra|Lama|Fogo|Fumaça|Ilha|Caverna|Vulcão|Deserto|Planeta|Cacto|Concha|Ninho|Cogumelo|Tempestade|Buraco|Dia|Noite|Manhã|Verão|Inverno|Domingo|Semana|Ano|Férias|Aniversário|Natal|Páscoa|Carnaval|Festa|Presente|Balão|Palhaço|Circo|Mágico|Parabéns|Papai Noel|Coelho da Páscoa|Árvore de Natal|Festa junina|Fogueira|Fogos|Halloween|Carro|Ônibus|Caminhão|Moto|Trem|Metrô|Avião|Helicóptero|Barco|Navio|Foguete|Trator|Ambulância|Táxi|Roda|Rua|Ponte|Estrada|Semáforo|Túnel|Submarino|Carro de polícia|Caminhão de lixo|Capacete|Mãe|Pai|Irmão|Irmã|Avó|Tio|Prima|Bebê|Menino|Menina|Amigo|Família|Vizinho|Médico|Dentista|Bombeiro|Policial|Cozinheiro|Padeiro|Motorista|Piloto|Cantor|Jogador|Pescador|Pintor|Carteiro|Veterinário|Astronauta|Fazendeiro|Lixeiro|Juiz|Rei|Rainha|Príncipe|Princesa|Bruxa|Fada|Fantasma|Monstro|Pirata|Sereia|Gigante|Super-herói|Vampiro|Múmia|Zumbi|Castelo|Espada|Tesouro|Varinha|Lobo Mau|Chapeuzinho Vermelho|Saci|Anjo|Ninja|Cavaleiro|Hospital|Padaria|Mercado|Farmácia|Cinema|Parque|Zoológico|Fazenda|Igreja|Shopping|Restaurante|Praça|Cidade|Prédio|Elevador|Aeroporto|Posto de gasolina|Sorveteria|Museu|Feira|Música|Violão|Tambor|Piano|Flauta|Guitarra|Apito|Sino|Microfone|Rádio|Foto|Filme|Desenho animado|Dinheiro|Moeda|Carta|Jornal|Bandeira|Remédio|Injeção|Curativo|Mala|Pilha|Ímã|Bússola|Binóculo|Mamadeira|Chupeta|Fralda|Berço|Vermelho|Azul|Amarelo|Verde|Preto|Branco|Roxo|Cor-de-rosa|Dormir|Comer|Beber|Correr|Pular|Nadar|Chorar|Rir|Cantar|Dançar|Brincar|Abraço|Beijo|Banho|Sono|Fome|Medo|Susto|Grito|Cócegas|Espirro|Soluço|Sonho|Piada|Frio|Calor|Casinha de cachorro|Espantalho|Picada|Mordida|Pum|Arroto",
+"medio": "Casamento|Herói|Bagagem|Eclipse|Labirinto|Passaporte|Turista|Pesadelo|Alarme|Resgate|Desfile|Plateia|Aplauso|Dicionário|Rascunho|Carona|Atalho|Pedágio|Neblina|Colheita|Enxada|Curral|Tempero|Receita|Sobremesa|Gorjeta|Cardápio|Brinde|Ferradura|Apelido|Gêmeos|Padrinho|Mesada|Castigo|Formatura|Diploma|Terremoto|Vacina|Alergia|Febre|Disfarce|Testemunha|Emergência|Boleto|Salário|Desconto|Promoção|Contrato|Assinatura|Carimbo|Mudança|Feriado|Trânsito|Segredo|Fofoca|Entrevista|Reunião|Eleição|Troco|Fila|Ingresso|Cachorro vira-lata|Maquiagem|Perfume|Barbearia|Tatuagem|Academia|Maratona|Medalha|Troféu|Campeão|Goleiro|Pênalti|Torcida|Árbitro|Estádio|Treinador|Xadrez|Loteria|Bingo|Karaokê|Novela|Comédia|Terror|Teatro|Orquestra|Maestro|Coral|Samba|Sanfona|Serenata|Poema|Autor|Revista|Propaganda|Internet|Senha|Aplicativo|Bateria|Satélite|Telescópio|Microscópio|Laboratório|Cientista|Experiência|Invenção|Motor|Gasolina|Oficina|Mecânico|Pneu|Freio|Volante|Retrovisor|Acampamento|Barraca|Mochilão|Trilha|Escalada|Mergulho|Paraquedas|Surfe|Pescaria|Isca|Âncora|Farol|Porto|Naufrágio|Bote salva-vidas|Pirâmide|Cristo Redentor|Vitral|Catedral|Convento|Cemitério|Ladrão|Detetive|Prisão|Algema|Tribunal|Advogado|Juramento|Prefeito|Bairro|Condomínio|Síndico|Porteiro|Aluguel|Reforma|Pedreiro|Cimento|Tijolo|Andaime|Encanador|Vazamento|Eletricista|Tomada|Apagão|Faxina|Poeira|Mofo|Dedetização|Formigueiro|Colmeia|Casulo|Rebanho|Pomar|Horta|Adubo|Irrigação|Celeiro|Moinho|Padroeiro|Procissão|Batizado|Noiva|Buquê|Lua de mel|Aliança|Convite|Anfitrião|Surpresa|Ressaca|Ronco|Insônia|Cafuné|Massagem|Dieta|Jejum|Banquete|Piquenique|Marmita|Delivery|Garçom|Caderneta|Poupança|Cofre|Herdeiro|Museu de cera|Leilão|Antiguidade|Artesanato|Costureira|Alfaiate|Bordado|Crochê|Zíper|Etiqueta|Vitrine|Liquidação|Caixa eletrônico|Escada rolante|Aquecedor|Ar-condicionado|Despertador|Extintor|Hélice|Turbina|Cabine|Aeromoça|Turbulência|Pouso|Escala",
+"dificil": "Saudade|Preguiça|Promessa|Herança|Coragem|Vergonha|Paciência|Inveja|Sorte|Destino|Memória|Silêncio|Fronteira|Aposentadoria|Empréstimo|Imposto|Alfândega|Miragem|Gravidade|Oxigênio|Sotaque|Provérbio|Tradição|Superstição|Ironia|Orgulho|Humildade|Ciúme|Esperança|Arrependimento|Perdão|Gratidão|Solidão|Liberdade|Justiça|Igualdade|Respeito|Confiança|Traição|Lealdade|Ambição|Ganância|Generosidade|Egoísmo|Timidez|Ansiedade|Tédio|Nostalgia|Euforia|Otimismo|Pessimismo|Curiosidade|Criatividade|Inspiração|Talento|Sabedoria|Ignorância|Lógica|Intuição|Coincidência|Paradoxo|Mistério|Enigma|Ilusão|Realidade|Infinito|Eternidade|Universo|Energia|Equilíbrio|Velocidade|Pressão|Atrito|Densidade|Evaporação|Fotossíntese|Evolução|Extinção|Ecossistema|Reciclagem|Poluição|Aquecimento global|Maré|Fuso horário|Latitude|Hemisfério|Continente|Imigração|Diplomacia|Democracia|Ditadura|Monarquia|República|Revolução|Independência|Constituição|Cidadania|Burocracia|Corrupção|Censura|Protesto|Greve|Sindicato|Inflação|Juros|Investimento|Falência|Monopólio|Concorrência|Patrocínio|Franquia|Lucro|Prejuízo|Orçamento|Planejamento|Prazo|Produtividade|Hierarquia|Estagiário|Currículo|Demissão|Negociação|Acordo|Compromisso|Responsabilidade|Consequência|Hipótese|Teoria|Evidência|Argumento|Debate|Opinião|Preconceito|Estereótipo|Rótulo|Metáfora|Rima|Sinônimo|Parágrafo|Vírgula|Gramática|Tradução|Plágio|Biografia|Ficção|Suspense|Roteiro|Elenco|Dublagem|Improviso|Bastidor|Aura|Carma|Reencarnação|Profecia|Ritual|Oráculo|Horóscopo|Signo|Filosofia|Ética|Consciência|Inconsciente|Personalidade|Caráter|Temperamento|Vaidade|Elegância|Cafona|Sarcasmo|Gafe|Constrangimento|Fiasco|Façanha|Rotina|Hábito|Vício|Mania|Obsessão|Placebo|Anestesia|Imunidade|Genética|Metabolismo|Reflexo|Adrenalina|Cicatriz|Contágio|Quarentena|Epidemia|Sobrevivência|Privacidade|Anonimato|Identidade|Algoritmo|Inteligência artificial|Nuvem de dados|Engenhoca|Gambiarra|Jeitinho|Dor de cotovelo|Pé frio|Olho gordo|Cara de pau|Mão de vaca"
+};for(const k in SENHAS)SENHAS[k]=L(SENHAS[k]);
+// Para cada tipo: [conhecidos das crianças, os outros]
+const PERS={
+"Histórias e folclore": [
+"Saci-Pererê|Curupira|Iara|Mula sem cabeça|Lobisomem|Boto-cor-de-rosa|Cuca|Chapeuzinho Vermelho|Lobo Mau|Vovozinha|Cinderela|Branca de Neve|Pinóquio|Peter Pan|Sininho|Capitão Gancho|Rapunzel|Bela Adormecida|Papai Noel|Rena do Papai Noel|Coelhinho da Páscoa|Fada do Dente|Bicho-papão|Robin Hood|Aladim|Gênio da lâmpada|Sereia|Dragão|Bruxa|Zumbi|Pirata|Vampiro|Fantasma|Múmia|Pequena Sereia|Patinho Feio|João e Maria|João do Pé de Feijão|Três Porquinhos|Gato de Botas|Bela e a Fera|Cachinhos Dourados|Alice no País das Maravilhas|Chapeleiro Maluco|Pequeno Príncipe|Emília|Visconde de Sabugosa|Mogli|Tarzan|Unicórnio",
+"Drácula|Frankenstein|Rei Arthur|Merlin|Sherlock Holmes|Dom Quixote|Zorro|King Kong|Medusa|Hércules|Zeus|Cupido|Minotauro|Ali Babá|Corcunda de Notre-Dame"
+],
+"Heróis e desenhos": [
+"Homem-Aranha|Batman|Robin|Coringa|Superman|Mulher-Maravilha|Flash|Hulk|Homem de Ferro|Thor|Capitão América|Pantera Negra|Viúva Negra|Aquaman|Mickey|Minnie|Pato Donald|Pateta|Pluto|Elsa|Anna|Olaf|Moana|Simba|Timão|Pumba|Nemo|Dory|Woody|Buzz Lightyear|Shrek|Burro do Shrek|Fiona|Minion|Bob Esponja|Patrick|Lula Molusco|Mônica|Cebolinha|Cascão|Magali|Chico Bento|Pica-Pau|Scooby-Doo|Salsicha do Scooby-Doo|Tom|Jerry|Pernalonga|Patolino|Mario|Luigi|Sonic|Pikachu|Peppa Pig|Bluey|Galinha Pintadinha|Barbie|Hello Kitty|Garfield|Snoopy|Naruto|Goku|Harry Potter|Chaves|Chiquinha|Kiko|Seu Madruga",
+"Wolverine|Homer Simpson|Bart Simpson|He-Man|Popeye|Fred Flintstone|Darth Vader|Mestre Yoda|James Bond|Indiana Jones|Rocky Balboa|Dona Florinda|Professor Girafales"
+],
+"Animais": [
+"Girafa|Tamanduá|Capivara|Pinguim|Canguru|Camelo|Tartaruga|Polvo|Tubarão|Pavão|Coruja|Morcego|Galinha|Porco|Bicho-preguiça|Onça-pintada|Arara|Jacaré|Formiga|Abelha|Hipopótamo|Avestruz|Gambá|Leão|Elefante|Zebra|Macaco|Cachorro|Gato|Cavalo|Vaca|Ovelha|Coelho|Sapo|Cobra|Baleia|Golfinho|Foca|Urso-polar|Panda|Raposa|Lobo|Esquilo|Borboleta|Joaninha|Aranha|Barata|Caranguejo|Flamingo|Papagaio|Caracol|Dinossauro",
+"Ornitorrinco|Suricato|Lhama|Rinoceronte|Hiena|Urubu|Escorpião|Lagosta|Camaleão|Tatu"
+],
+"Profissões": [
+"Astronauta|Bombeiro|Dentista|Palhaço|Mágico|Padeiro|Juiz de futebol|Piloto de avião|Carteiro|Professor|Cabeleireiro|Detetive|Pescador|Cozinheiro|Garçom|Motorista de ônibus|Veterinário|Cantor|Jardineiro|Policial|Eletricista|Salva-vidas|Médico|Enfermeira|Cientista|Pintor|Jogador de futebol|Bailarina|Fazendeiro|Lixeiro|Pedreiro|Mecânico|Fotógrafo|Costureira|Maquinista de trem|Sorveteiro|Pipoqueiro|Caminhoneiro|Goleiro|Ator",
+"Advogado|Juiz|Porteiro|Encanador|Jornalista|Taxista|Arquiteto|Psicólogo|Contador|Manicure|Tatuador|Delegado|Comissário de bordo|Síndico|Açougueiro"
+],
+"Coisas de casa": [
+"Geladeira|Vassoura|Televisão|Travesseiro|Chuveiro|Micro-ondas|Escova de dentes|Papel higiênico|Sofá|Ventilador|Espelho|Despertador|Tapete|Liquidificador|Controle remoto|Chinelo|Guarda-chuva|Fogão|Máquina de lavar|Cama|Mesa|Cadeira|Porta|Janela|Escada|Panela|Garfo|Colher|Copo|Lâmpada|Sabonete|Toalha|Lixeira|Chave|Relógio de parede|Cobertor|Balde|Privada|Torneira|Celular",
+"Panela de pressão|Saca-rolhas|Ferro de passar|Aspirador de pó|Abajur|Varal|Rodo|Botijão de gás|Filtro de barro|Ralador"
+],
+"Comidas": [
+"Pizza|Hambúrguer|Cachorro-quente|Batata frita|Sorvete|Picolé|Chocolate|Bolo de aniversário|Brigadeiro|Pipoca|Pirulito|Algodão-doce|Pão de queijo|Coxinha|Pastel|Macarrão|Lasanha|Arroz|Feijão|Ovo frito|Queijo|Banana|Maçã|Melancia|Abacaxi|Uva|Morango|Limão|Laranja|Coco|Abacate|Milho|Cenoura|Tomate|Batata|Cebola|Alface|Brócolis|Pudim|Gelatina|Panqueca|Sopa|Churrasco|Salsicha|Leite|Café|Mel|Biscoito",
+"Feijoada|Acarajé|Sushi|Moqueca|Caipirinha|Pimenta|Farofa|Panetone|Alho|Jiló"
+],
+"Brinquedos e brincadeiras": [
+"Bola|Boneca|Carrinho|Pipa|Peteca|Pião|Ioiô|Bicicleta|Patins|Skate|Patinete|Balanço|Escorregador|Gangorra|Cama elástica|Quebra-cabeça|Videogame|Robô|Urso de pelúcia|Massinha|Bolinha de gude|Bolha de sabão|Pula-corda|Amarelinha|Esconde-esconde|Pega-pega|Cabra-cega|Dança das cadeiras|Estátua|Cabo de guerra|Queimada|Castelo de areia|Dominó|Dama|Jogo da velha|Baralho|Dado|Pula-pula|Roda-gigante|Carrossel|Montanha-russa|Carrinho de bate-bate|Fantoche|Cubo mágico|Estilingue|Bambolê|Casinha de boneca|Trem de brinquedo",
+"Xadrez|Sinuca|Pebolim|Dardo|Batata quente"
+],
+"Lugares": [
+"Escola|Praia|Parque|Zoológico|Cinema|Circo|Hospital|Shopping|Padaria|Supermercado|Fazenda|Floresta|Castelo|Ilha deserta|Vulcão|Montanha|Cachoeira|Deserto|Caverna|Lua|Piscina|Museu|Aeroporto|Estádio de futebol|Biblioteca|Igreja|Farmácia|Sorveteria|Restaurante|Polo Norte|Brasil|Estados Unidos|Japão|China|África|Rio de Janeiro|São Paulo|Cristo Redentor|Amazônia|Pão de Açúcar",
+"Paris|Torre Eiffel|Pirâmides do Egito|Muralha da China|Itália|Veneza|Nova York|Estátua da Liberdade|Cataratas do Iguaçu|Pantanal|Fernando de Noronha|Brasília|Cemitério|Cadeia|Cartório|Academia|Estação de metrô|Avenida Paulista|Argentina|Salvador"
+],
+"Famosos da história": [
+"Santos Dumont|Albert Einstein|Cleópatra|Dom Pedro I|Tiradentes|Leonardo da Vinci|Pelé|Ayrton Senna|Charles Chaplin|Pedro Álvares Cabral|Princesa Isabel|Monteiro Lobato",
+"Napoleão|Isaac Newton|Marie Curie|Tarsila do Amaral|Beethoven|Mozart|Machado de Assis|Galileu Galilei|William Shakespeare|Júlio César|Carmen Miranda|Oscar Niemeyer|Cristóvão Colombo|Thomas Edison|Van Gogh|Picasso|Frida Kahlo|Gandhi|Nelson Mandela|Martin Luther King|Joana d'Arc|Charles Darwin|Elvis Presley|Michael Jackson|John Lennon|Freddie Mercury|Marilyn Monroe|Bob Marley|Bruce Lee|Walt Disney|Steve Jobs|Neil Armstrong|Zumbi dos Palmares|Lampião|Maria Bonita|Dom Pedro II|Anita Garibaldi|Aleijadinho|Chiquinha Gonzaga|Villa-Lobos"
+],
+"Famosos do Brasil": [
+"Neymar|Marta|Xuxa|Maurício de Sousa|Ronaldinho Gaúcho|Ronaldo Fenômeno|Ivete Sangalo|Anitta|Silvio Santos|Rebeca Andrade|Rayssa Leal|Marcos Mion",
+"Zico|Romário|Garrincha|Roberto Carlos|Gilberto Gil|Caetano Veloso|Chico Buarque|Tim Maia|Raul Seixas|Rita Lee|Cazuza|Renato Russo|Elis Regina|Gal Costa|Alcione|Zeca Pagodinho|Seu Jorge|Luiz Gonzaga|Tom Jobim|Marília Mendonça|Gusttavo Lima|Zezé Di Camargo|Ludmilla|Faustão|Hebe Camargo|Ana Maria Braga|Luciano Huck|Galvão Bueno|Fernanda Montenegro|Tony Ramos|Lázaro Ramos|Rodrigo Santoro|Wagner Moura|Chacrinha|Jô Soares|Chico Anysio|Renato Aragão|Mussum|Gustavo Kuerten|Oscar Schmidt"
+]
 };
+const PERSCRI={},PERSONAGENS={};for(const k in PERS){PERSCRI[k]=L(PERS[k][0]);PERSONAGENS[k]=[...PERSCRI[k],...L(PERS[k][1])]}
 /* ---------- catálogo ---------- */
 const JOGOS={
 impostor:{nome:"Impostor",cor:"#FFCF33",min:3,frase:"Todos têm a palavra, menos um.",como:["Todos veem a mesma palavra secreta, menos o impostor.","Cada um dá uma dica curta sobre a palavra, sem entregar.","Depois todos votam em quem parece estar blefando.","No modo Perdido, o impostor recebe uma palavra parecida e não sabe que é ele.","Se o impostor escapar de todas as votações, ele vence."]},
@@ -2555,10 +2599,10 @@ senha:{nome:"Mega Senha",cor:"#FF6B5E",min:4,frase:"Em dupla, com dicas de uma p
 const DEF={impostor:PADRAO,
 detetive:{det:0,ass:0,al:2,meta:0,mult:1},
 stop:{tempo:120,conf:60,vota:false,cats:STOPCATS.slice(0,7)},
-quem:{cats:Object.keys(PERSONAGENS),modo:"todos",solo:"sorteio",perg:true,ordem:"sorteio"},
+quem:{cats:Object.keys(PERSONAGENS),cri:false,modo:"todos",solo:"sorteio",perg:true,ordem:"sorteio"},
 provavel:{mostrar:"quem"},
 desenho:{tempo:80,voltas:1,nivel:"tres",pa:1,b1:3,b2:2,b3:1,dif:true,erros:true,lim:0,perde:0},
-senha:{tempo:60,voltas:2,pulos:3,nivel:"facil",duplas:"sorteio"}};
+senha:{tempo:60,voltas:2,pulos:3,nivel:"facil",qf:3,qm:3,conta:true,ptn:false,duplas:"sorteio"}};
 
 /* ---------- estado ---------- */
 const TESTE=!BANCO,db=TESTE?bancoLocal():bancoFirebase(BANCO);
@@ -2620,14 +2664,20 @@ function finaliza(ch,campos,ganhos){
 }
 // Jogos com placar próprio viram 3, 2 e 1 ponto no placar geral.
 function podio(m){const g={};for(const p in m){if(!(m[p]>0))continue;const ac=new Set(Object.values(m).filter(x=>x>m[p])).size;if(ac<3)g[p]=3-ac}return g}
-function sorteia(j,todas,k){
-  let us=(sala.usadas?.[j]||[]),l=todas.filter(x=>!us.includes(x));
-  if(l.length<k){us=us.filter(x=>!todas.includes(x));l=todas}
-  const it=embaralha(l).slice(0,k);return {it,us:[...us,...it]};
+// O que já saiu fica no aparelho do líder e vale para todas as salas. O mais antigo volta primeiro.
+let memo=null;
+const memoria=()=>{if(!memo)try{memo=JSON.parse(guarda.get("vistas")||"{}")||{}}catch{memo={}}return memo};
+const vistas=j=>memoria()[j]||[];
+function marca(j,l){memoria()[j]=l;guarda.set("vistas",JSON.stringify(memo))}
+const viu=(j,l)=>marca(j,[...vistas(j).filter(x=>!l.includes(x)),...l]);
+// Primeiro o que nunca saiu, embaralhado. Depois a metade mais antiga do que já saiu.
+function fila(j,todas){
+  const jv=new Set(vistas(j)),tem=new Set(todas),u=vistas(j).filter(x=>tem.has(x)),h=Math.ceil(u.length/2);
+  return [...embaralha(todas.filter(x=>!jv.has(x))),...embaralha(u.slice(0,h)),...u.slice(h)];
 }
-
+const sorteia=(j,todas,k)=>({it:fila(j,todas).slice(0,k)});
 /* ---------- regras de cada jogo ---------- */
-const NIV=["fácil","média","difícil"],ORD=["primeiro","segundo","terceiro"];
+const NIVS=["facil","medio","dificil"],NIV=["fácil","média","difícil"],ORD=["primeiro","segundo","terceiro"];
 // Pontos do desenho atual, com o motivo de cada um. O líder e as telas usam a mesma conta.
 function contaDes(r,t,au){
   const g={},mot={},mais=(p,n,x)=>{if(!n)return;g[p]=(g[p]||0)+n;(mot[p]??=[]).push(`${n>0?"+":""}${n} ${x}`)},q=r.rg,ex=q.dif?r.nv||0:0;
@@ -2710,7 +2760,7 @@ function contaSenha(t){const l=[];for(let i=0;t["e"+i];i++)l.push(t["e"+i]);retu
 
 const REGRA={
 impostor:{
-  nova(ps,n){const x=novaRodada(C("impostor"),ps,sala.usadas?.impostor||[],n);return {rodada:x.rodada,usadas:x.usadas}},
+  nova(ps,n){const x=novaRodada(C("impostor"),ps,l=>fila("impostor",l),n);return {rodada:x.rodada,usadas:x.usadas}},
   processa(r){if(r.fase!=="voto")return;const vs=sala.votos?.["v"+r.seq]||{};if(eleitores(r).every(p=>vs[p]))return fechar()}
 },
 detetive:{
@@ -2719,8 +2769,8 @@ detetive:{
     return finaliza("fim",{venceu:e.venceu,dur:e.fimTs-r.inicio,certos},g)}
 },
 stop:{
-  nova(){const c=C("stop"),{it,us}=sorteia("stop",L("A|B|C|D|E|F|G|I|J|L|M|N|O|P|R|S|T|U|V"),1),cats=STOPCATS.filter(x=>c.cats.includes(x)),vota=c.vota&&!sala.stopVotou;
-    return {rodada:{fase:vota?"cats":"escreve",letra:it[0],cats,tempo:c.tempo,conf:c.conf,...(vota?{}:{fim:agora()+c.tempo*1000})},usadas:us}},
+  nova(){const c=C("stop"),{it}=sorteia("stop",L("A|B|C|D|E|F|G|I|J|L|M|N|O|P|R|S|T|U|V"),1),cats=STOPCATS.filter(x=>c.cats.includes(x)),vota=c.vota&&!sala.stopVotou;
+    return {rodada:{fase:vota?"cats":"escreve",letra:it[0],cats,tempo:c.tempo,conf:c.conf,...(vota?{}:{fim:agora()+c.tempo*1000})},usadas:it}},
   maisVotadas(r,m){const n=i=>r.part.filter(p=>m.cv?.[p]?.["c"+i]).length;return STOPCATS.map((x,i)=>({x,i,n:n(i),b:r.cats.includes(x)?1:0})).sort((a,b)=>b.n-a.n||b.b-a.b||a.i-b.i).slice(0,r.cats.length).sort((a,b)=>a.i-b.i).map(o=>o.x)},
   processa(r,m){
     if(r.fase==="escreve"){const lim=m.stop?Math.min(m.stop.ts,r.fim):r.fim;if(agora()>lim+2000)return avanca("valida",naRodada({fase:"valida",fim:r.conf?agora()+r.conf*1000:null}))}
@@ -2730,25 +2780,25 @@ stop:{
 quem:{
   // Ordem escolhida pelo líder. Quem entrou depois vai para o fim.
   fila(ps){const q=(C("quem").seq||[]).filter(p=>ps.includes(p));return [...q,...ps.filter(p=>!q.includes(p))]},
-  nova(ps){const c=C("quem"),cs=c.cats.filter(x=>PERSONAGENS[x]),um=c.modo==="um",{it,us}=sorteia("quem",(cs.length?cs:Object.keys(PERSONAGENS)).flatMap(x=>PERSONAGENS[x]),um?1:ps.length);
-    if(um){const l=ps.length>1?ps.filter(p=>p!==sala.ultSolo):ps,s=ps.includes(c.solo)?c.solo:l[sorteio(l.length)];return {rodada:{fase:"jogo",part:ps,solo:s,perg:c.perg,pers:{[s]:it[0]}},usadas:us,mais:{ultSolo:s}}}
+  nova(ps){const c=C("quem"),cs=c.cats.filter(x=>PERSONAGENS[x]),um=c.modo==="um",{it}=sorteia("quem",(cs.length?cs:Object.keys(PERSONAGENS)).flatMap(x=>(c.cri?PERSCRI:PERSONAGENS)[x]),um?1:ps.length);
+    if(um){const l=ps.length>1?ps.filter(p=>p!==sala.ultSolo):ps,s=ps.includes(c.solo)?c.solo:l[sorteio(l.length)];return {rodada:{fase:"jogo",part:ps,solo:s,perg:c.perg,pers:{[s]:it[0]}},usadas:it,mais:{ultSolo:s}}}
     const o=c.ordem==="manual"?this.fila(ps):embaralha(ps);
-    return {rodada:{fase:"jogo",part:o,perg:c.perg,pers:Object.fromEntries(o.map((p,i)=>[p,it[i]]))},usadas:us}},
+    return {rodada:{fase:"jogo",part:o,perg:c.perg,pers:Object.fromEntries(o.map((p,i)=>[p,it[i]]))},usadas:it}},
   processa(r,m){if(r.fase==="jogo"&&(r.solo?m.fez?.[r.solo]:r.part.every(p=>m.fez?.[p])))return this.fim(r,m)},
   fim(r,m){const a=Object.entries(m.fez||{}).filter(([,x])=>x.ok).sort((x,y)=>x[1].ts-y[1].ts).map(x=>x[0]),g={},n=perguntas(m,r.solo).length;
     if(r.solo){if(a.length)g[r.solo]=!r.perg||n<=10?3:n<=20?2:1}else a.slice(0,3).forEach((p,i)=>g[p]=3-i);return finaliza("fim",{certos:a},g)}
 },
 provavel:{
-  nova(){const {it,us}=sorteia("provavel",PERGUNTAS,1);return {rodada:{fase:"voto",perg:it[0]},usadas:us}},
+  nova(){const {it}=sorteia("provavel",PERGUNTAS,1);return {rodada:{fase:"voto",perg:it[0]},usadas:it}},
   processa(r,m){if(r.fase==="voto"&&r.part.every(p=>m.votos?.[p]))return this.fim(r,m)},
   fim(r,m){const vs=m.votos||{},{c,topo}=contar(vs,r.part),g={};if(Math.max(0,...Object.values(c))>1)for(const p in vs)if(topo.includes(vs[p]))g[p]=1;return finaliza("fim",{topo,c,quem:vs},g)}
 },
 desenho:{
-  nova(ps){const c=C("desenho"),tot=ps.length*c.voltas,ks=c.nivel==="tres"?["facil","medio","dificil"]:["facil","facil","facil"],pal=[];let us=sala.usadas?.desenho||[];
-    const pool={};for(const k of new Set(ks)){const q=ks.filter(x=>x===k).length*tot;let l=DESENHOS[k].filter(x=>!us.includes(x));if(l.length<q){us=us.filter(x=>!DESENHOS[k].includes(x));l=DESENHOS[k]}pool[k]=embaralha(l)}
+  nova(ps){const c=C("desenho"),tot=ps.length*c.voltas,ks=c.nivel==="tres"?["facil","medio","dificil"]:["facil","facil","facil"],pal=[];
+    const pool={};for(const k of new Set(ks))pool[k]=fila("desenho",DESENHOS[k]);
     const at={};for(let i=0;i<tot*3;i++){const k=ks[i%3],n=at[k]=(at[k]??-1)+1;pal.push(pool[k][n%pool[k].length])}
     const {pa,b1,b2,b3,dif,erros,lim,perde}=c;
-    return {rodada:{fase:"escolhe",part:embaralha(ps),vez:0,tot,tempo:c.tempo,pal,niv:c.nivel,rg:{pa,b:[b1,b2,b3],dif:dif&&c.nivel==="tres",erros,lim,perde},pj:Object.fromEntries(ps.map(p=>[p,0])),fim:agora()+20000},usadas:[...us,...new Set(pal)]}},
+    return {rodada:{fase:"escolhe",part:embaralha(ps),vez:0,tot,tempo:c.tempo,pal,niv:c.nivel,rg:{pa,b:[b1,b2,b3],dif:dif&&c.nivel==="tres",erros,lim,perde},pj:Object.fromEntries(ps.map(p=>[p,0])),fim:agora()+20000},usadas:[...new Set(pal)]}},
   ops:r=>[0,1,2].map(k=>r.pal[(r.vez*3+k)%r.pal.length]),
   autor:r=>r.part[r.vez%r.part.length],
   processa(r,m){
@@ -2769,12 +2819,20 @@ desenho:{
 senha:{
   times:ps=>{const c=C("senha");return c.duplas==="manual"?duplasManual(ps,c.times):null},
   impede(ps){const e=this.times(ps);if(e&&(e.length<2||e.some(t=>t.length<2||t.length>3)))return"Cada equipe precisa de 2 ou 3 pessoas"},
-  nova(ps){const c=C("senha"),eq=this.times(ps)||duplasSorteio(ps),tot=eq.length*c.voltas,l0=c.nivel==="misto"?[...SENHAS.facil,...SENHAS.dificil]:SENHAS[c.nivel],{it}=sorteia("senha",l0,Math.min(l0.length-60>0?l0.length-60:30,tot*20));
-    return {rodada:{fase:"vez",vez:0,eq,tot,tempo:c.tempo,pulos:c.pulos,pal:it,pe:eq.map(()=>0)},usadas:[...(sala.usadas?.senha||[]),...it.slice(0,30)].slice(-60)}},
-  palavra:(r,i)=>r.pal[((r.gasto||0)+i)%r.pal.length],
+  nova(ps){const c=C("senha"),eq=this.times(ps)||duplasSorteio(ps),tot=eq.length*c.voltas,esc=c.nivel==="escala",ks=esc?NIVS:[NIVS.includes(c.nivel)?c.nivel:"facil"],pal={};
+    for(const k of ks)pal[k]=fila("senha",SENHAS[k]).slice(0,tot*25);
+    return {rodada:{fase:"vez",vez:0,eq,tot,tempo:c.tempo,pulos:c.pulos,pal,ks,q:esc?[c.qf,c.qm]:null,conta:!!c.conta,ptn:!!c.ptn,gasto:{facil:0,medio:0,dificil:0},pe:eq.map(()=>0)}}},
+  // Refaz a vez da dupla: quais palavras já saíram, em que nível está e qual é a atual.
+  seq(r,t){
+    const g={...r.gasto},l=[],dá=x=>{const k=r.ks[x],w=r.pal[k][g[k]++%r.pal[k].length];return {w,nv:NIVS.indexOf(k)}};let d=0,n=0;
+    const sobe=()=>{while(r.q&&d<2&&n>=r.q[d]){d++;n=0}};sobe();
+    for(const x of contaSenha(t).l){const p=dá(d);l.push({...p,x,pt:x==="ok"?(r.ptn?p.nv+1:1):0});if(x==="ok"||r.conta){n++;sobe()}}
+    const atual={...dá(d),n:n+1,de:r.q&&d<2?r.q[d]:0};return {l,atual,g,ok:l.filter(x=>x.x==="ok").length,pts:l.reduce((a,x)=>a+x.pt,0)};
+  },
   processa(r,m){if(r.fase!=="vez")return;const t=turno(r,m);if(t.ini&&agora()>t.ini+r.tempo*1000+400)return this.segue(r,m)},
-  segue(r,m){const e=eqSenha(r),s=contaSenha(turno(r,m)),pe=[...r.pe];pe[e.i]+=s.ok;
-    const c={pe,gasto:(r.gasto||0)+s.i+1,ant:{i:e.i,ok:s.ok,l:s.l.map((x,k)=>({w:this.palavra(r,k),x}))}};
+  segue(r,m){const e=eqSenha(r),t=turno(r,m),s=this.seq(r,t),pe=[...r.pe];pe[e.i]+=s.pts;
+    if(t.ini)viu("senha",[...s.l.map(x=>x.w),s.atual.w]);
+    const c={pe,...(t.ini?{gasto:s.g}:{}),ant:{i:e.i,ok:s.ok,pts:s.pts,l:s.l.map(({w,x,nv,pt})=>({w,x,nv,pt}))}};
     if(r.vez+1<r.tot)return avanca("prox",naRodada({...c,vez:r.vez+1}));
     const pt=podio(Object.fromEntries(pe.map((x,i)=>[i,x]))),g={};r.eq.forEach((t,i)=>{if(pt[i])t.forEach(p=>g[p]=pt[i])});return finaliza("fim",c,g)}
 }};
@@ -2832,7 +2890,7 @@ const acoes={
   comecar(){
     const j=jogoAtual(),ps=ordem();if(ps.length<JOGOS[j].min||REGRA[j].impede?.(ps))return;
     const n=(sala.n||0)+1,x=REGRA[j].nova(ps,n),up={n,rodada:{part:ps,...x.rodada,n,jogo:j},votos:null,mov:null,escolha:null};
-    if(x.usadas)up["usadas/"+j]=x.usadas;Object.assign(up,x.mais||{});feito=null;
+    if(x.usadas)viu(j,x.usadas);Object.assign(up,x.mais||{});feito=null;
     db.update(ref(),up).catch(falha);
   },
   virar(){ui.aberta=!ui.aberta;desenha()},
@@ -2869,7 +2927,7 @@ const acoes={
   // Quem é mais provável?
   votaProv(){if(ui.sel)poe("votos/"+eu,ui.sel)},
   fimProv(){confirma("fimProv",()=>REGRA.provavel.fim(sala.rodada,mv()))},
-  trocaPerg(){const {it,us}=sorteia("provavel",PERGUNTAS,1);db.update(ref(),{"rodada/perg":it[0],"rodada/seq":(sala.rodada.seq||0)+1,"usadas/provavel":us,mov:null}).catch(falha)},
+  trocaPerg(){const {it}=sorteia("provavel",PERGUNTAS,1);db.update(ref(),{"rodada/perg":it[0],"rodada/seq":(sala.rodada.seq||0)+1,mov:null}).catch(falha);viu("provavel",it)},
   // Desenha e adivinha
   pega(b){poe(`t${sala.rodada.vez}/esc`,Number(b.dataset.v))},
   cor(b){ui.cor=b.dataset.v;ui.larg=ui.cor==="#FFFFFF"?34:8;desenha()},
@@ -2897,6 +2955,8 @@ const acoes={
   cancelar(){confirma("cancelar",()=>db.update(ref(),{rodada:null,votos:null,mov:null}).catch(falha))},
   ajustes(){db.update(ref(),{rodada:null,votos:null,mov:null,stopVotou:null}).catch(falha)},
   tirar(b){const p=b.dataset.v;confirma("tirar"+p,()=>db.set(ref()+"/jogadores/"+p,null).catch(falha))},
+  esquecer(){confirma("esquecer",()=>{memo={};guarda.set("vistas","{}")})},
+  liga(b){const c=b.dataset.c,j=jogoAtual();db.set(`${ref()}/cfgs/${j}/${c}`,!C(j)[c]).catch(falha)},
   zerar(){confirma("zerar",()=>{const u={};for(const p in sala.jogadores)u[`jogadores/${p}/pontos`]=0;db.update(ref(),u).catch(falha)})},
   sairSala(){confirma("sairSala",()=>{const r=ref(),l=souLider();parar?.();parar=null;db.set(l?r:r+"/jogadores/"+eu,null).catch(falha);sair("")})}
 };
@@ -2950,15 +3010,17 @@ function telaInicio(){
   out.push(["form"+veio,P(`<label class="c">Seu nome<input type="text" id="nome" maxlength="16" autocomplete="off" value="${esc(ui.nome)}"></label>
   ${veio?B("entrar",ui.ocup?"Entrando…":"Entrar na sala "+esc(ui.dig),"p",d)+`<button class="lk" data-a="semCod">Entrar em outra sala ou criar uma</button>`
   :B("criar",ui.ocup?"Aguarde…":"Criar sala","p",d)}`)+(veio?"":P(`<label class="c">Código da sala<input type="text" id="cod" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(ui.dig)}"></label>${B("entrar","Entrar","",d)}`,"mt"))]);
-  out.push(["cat",catalogo("Os jogos")]);
+  if(!veio)out.push(["luta",`<a class="luta" href="luta.html"><b>Friends Fighter</b><span>Jogo de luta da turma. Joga sozinho, sem sala. Precisa de senha.</span></a>`]);
+  out.push(["cat",catalogo("Os jogos de sala")]);
   return out;
 }
 let qrC="",qrS="";
 function qrSvg(){if(qrC!==link()){const q=qrcode(0,"M");q.addData(link());q.make();qrS=q.createSvgTag({cellSize:4,margin:8,scalable:true});qrC=link()}return qrS}
 const sel=(c,t,obs,ops,v=C(jogoAtual())[c])=>`<label class="c">${t}${obs?`<small>${obs}</small>`:""}<select data-cfg="${c}">${ops.map(([k,x])=>`<option value="${k}" ${String(v)===String(k)?"selected":""}>${x}</option>`).join("")}</select></label>`;
 const faixa=(a,b,x,y)=>Array.from({length:b-a+1},(_,i)=>[a+i,plural(a+i,x,y)]);
+const marcar=(c,t,obs)=>{const on=!!C(jogoAtual())[c];return `<button class="chk" data-a="liga" data-c="${c}" role="checkbox" aria-checked="${on}"><i>${on?"✓":""}</i><span>${t}${obs?`<small>${obs}</small>`:""}</span></button>`};
 const chips=(todas,on)=>`<div class="cats">${todas.map(k=>`<button data-a="cat" data-v="${esc(k)}" aria-pressed="${on.includes(k)}">${esc(k)}</button>`).join("")}</div>`;
-const NIVEL=[["facil","Fáceis"],["dificil","Difíceis"],["misto","Misturadas"]];
+const NIVEL=[["facil","Fácil (sugerido)"],["medio","Médio"],["dificil","Difícil"],["escala","Escalonado"]];
 const CONFIG={
 impostor(c,n){const m=Math.max(n,3);return `<div class="modos">
   <button class="op" data-a="cfg" data-c="modo" data-v="classico" aria-pressed="${c.modo==="classico"}">Clássico<small>O impostor sabe que é ele e não vê a palavra.</small></button>
@@ -2984,14 +3046,18 @@ quem:c=>`${sel("modo","Quem adivinha","",[["todos","Todos (sugerido)"],["um","Um
   ${c.modo==="um"?sel("solo","A pessoa que vai adivinhar","",[["sorteio","Sortear (sugerido)"],...ordem().map(p=>[p,esc(nome(p))])]):sel("ordem","Ordem das perguntas","",[["sorteio","Sortear (sugerido)"],["manual","Eu escolho"]])
     +(c.ordem==="manual"?`<ul class="lista fila">${REGRA.quem.fila(ordem()).map((p,i,l)=>`<li><span class="pts">${i+1}</span><span class="n">${esc(nome(p))}</span><button class="mini" data-a="move" data-v="${p}" data-d="-1" ${i?"":"disabled"} aria-label="Subir ${esc(nome(p))}">↑</button><button class="mini" data-a="move" data-v="${p}" data-d="1" ${i<l.length-1?"":"disabled"} aria-label="Descer ${esc(nome(p))}">↓</button></li>`).join("")}</ul>`:"")}
   ${sel("perg","Perguntas","",[[true,"Escritas (sugerido)"],[false,"Só faladas"]])}
-  <b>Tipos de personagem</b>${chips(Object.keys(PERSONAGENS),c.cats)}`,
+  ${marcar("cri","Para crianças","Só personagens que elas costumam conhecer")}
+  <b>Tipos de personagem</b>${chips(Object.keys(PERSONAGENS),c.cats)}<p class="tag">${new Set(c.cats.flatMap(x=>(c.cri?PERSCRI:PERSONAGENS)[x]||[])).size} personagens com essa escolha.</p>`,
 provavel:()=>sel("mostrar","Resultado da votação","",[["quem","Mostrar quem votou em quem"],["total","Mostrar só o total de votos"]]),
 desenho:()=>sel("tempo","Tempo para desenhar","",[[60,"60 segundos"],[80,"80 segundos (sugerido)"],[120,"2 minutos"]])+sel("voltas","Quantas vezes cada um desenha","",faixa(1,3,"vez","vezes"))+sel("nivel","As três palavras para escolher","",[["tres","Fácil, média e difícil"],["facil","Todas fáceis"]])
   +`<details class="mais"><summary>Mais ajustes: pontos e palpites</summary>${[["pa","Acertar vale",1],["b1","Bônus do primeiro",3],["b2","Bônus do segundo",2],["b3","Bônus do terceiro",1]].map(([k,t,s])=>sel(k,t,"",faixa(k==="pa"?1:0,5,"ponto","pontos").map(([v,x])=>[v,x+(v===s?" (sugerido)":"")]))).join("")}
   ${sel("dif","Bônus por dificuldade","Para quem acerta e para quem desenha",[[true,"Média +1, difícil +2 (sugerido)"],[false,"Sem bônus"]])}${sel("erros","Palpites errados","",[[true,"Mostrar para todos (sugerido)"],[false,"Esconder"]])}
   ${sel("lim","Palpites por desenho","",[[0,"Sem limite (sugerido)"],...[1,2,3,5,8].map(k=>[k,plural(k,"palpite errado","palpites errados")])])}${sel("perde","Ao errar","",[[0,"Não perde nada (sugerido)"],[1,"Perde 1 ponto"]])}</details>`,
-senha(c,n){const ps=ordem(),t=REGRA.senha.times(ps),mx=Math.max(2,Math.floor(n/2));return sel("tempo","Tempo por dupla","",[[30,"30 segundos"],[60,"60 segundos"],[90,"90 segundos"]])
-  +sel("voltas","Voltas","Com 2, os dois da dupla dão dicas",faixa(1,4,"volta","voltas"))+sel("pulos","Pulos por vez","",[[0,"Sem pular"],...faixa(1,5,"pulo","pulos")])+sel("nivel","Senhas","",NIVEL)
+senha(c,n){const ps=ordem(),t=REGRA.senha.times(ps),mx=Math.max(2,Math.floor(n/2)),q=(a)=>faixa(1,10,a,a+"s").map(([v,x])=>[v,x+(v===3?" (sugerido)":"")]);return sel("nivel","Nível das senhas","",NIVEL)
+  +(c.nivel==="escala"?`<div class="sub"><p>A vez começa fácil e vai subindo. Depois das médias, só difíceis até o tempo acabar.</p>${sel("qf","Primeiro","",q("fácil").map(([v,x])=>[v,x.replace("fácils","fáceis")]))}${sel("qm","Depois","",q("média"))}${marcar("conta","Pular conta para subir de nível","Desmarcado, só os acertos fazem subir")}</div>`:"")
+  +marcar("ptn","Pontos por nível","Fácil vale 1, média 2, difícil 3")
+  +sel("tempo","Tempo por dupla","",[[30,"30 segundos"],[60,"60 segundos (sugerido)"],[90,"90 segundos"],[120,"2 minutos"]])
+  +sel("voltas","Voltas","Com 2, os dois da dupla dão dicas",faixa(1,4,"volta","voltas"))+sel("pulos","Pulos por vez","",[[0,"Sem pular"],...faixa(1,5,"pulo","pulos")])
   +sel("duplas","Duplas","",[["sorteio","Sortear a cada partida"],["manual","Eu escolho"]])
   +(t?ps.map((p,i)=>sel("times/"+p,esc(nome(p)),"",Array.from({length:mx},(_,k)=>[k,"Equipe "+(k+1)]),c.times?.[p]??Math.floor(i/2))).join(""):"")}
 };
@@ -3010,7 +3076,7 @@ function telaSala(){
     out.push(["azs",P(`<h2>Escolha o jogo</h2><div class="azs">${Object.keys(JOGOS).map(k=>azulejo(k,"jogo",k===j,k===j?"Escolhido":`${JOGOS[k].min} ou mais`)).join("")}</div>${B("abreEscolha","Deixar o grupo votar","mt")}`)]);
     out.push(["com",B("comecar",falta>0?`${J.nome}: ${falta===1?"falta 1 pessoa":`faltam ${falta} pessoas`}`:im||`Começar ${J.nome}`,"p",falta>0||im?"disabled":"")]);
     out.push(["cfg"+j,P(`<h2>Ajustes: ${J.nome}</h2>${CONFIG[j](C(j),n)}`)]);
-    out.push(["zer",B("zerar",cf("zerar","Zerar placar","Toque de novo para zerar"))]);
+    out.push(["zer",B("zerar",cf("zerar","Zerar placar","Toque de novo para zerar"))+B("esquecer",cf("esquecer","Esquecer palavras usadas","Toque de novo: tudo pode sair outra vez"))+`<p class="tag mt">Este celular lembra as palavras que já saíram, mesmo em outra sala, para não repetir.</p>`]);
   }
   out.push(["cat",catalogo("Como se joga")]);
   out.push(["sair",`<button class="lk" data-a="sairSala">${Li?cf("sairSala","Encerrar sala","Toque de novo: a sala fecha para todos"):cf("sairSala","Sair da sala","Toque de novo para sair")}</button>`]);
@@ -3167,8 +3233,8 @@ desenho(r,m,out,jogo,Li){
   out.push(["feed",quemAc.length||ch.length?P(`${quemAc.length?quemAc.map((p,i)=>`<p class="ok"><b>${i+1}º ${esc(nome(p))}: ${(pd.g[p]||0)>0?"+":""}${pd.g[p]||0}</b> <span class="tag">${(pd.mot[p]||[]).join(", ")}</span></p>`).join(""):""}<ul class="lista">${ch.map(x=>`<li><span class="n">${esc(x.t)}</span><span class="tag">${esc(nome(x.p))}</span></li>`).join("")}</ul>`):""]);
 },
 senha(r,m,out,jogo,Li){
-  const eqN=i=>lista(r.eq[i]),pts=P(`<h2>Senhas acertadas</h2>${tabela(Object.fromEntries(r.pe.map((x,i)=>[i,x])),eqN)}`),ROT={ok:"Acertou",pula:"Pulou",inv:"Dica inválida"};
-  const ant=r.ant?P(`<h2>${eqN(r.ant.i)}: ${plural(r.ant.ok,"senha","senhas")}</h2><ul class="lista">${(r.ant.l||[]).map(x=>`<li><span class="n">${esc(x.w)}</span><span class="tag ${x.x==="ok"?"ok":""}">${ROT[x.x]}</span></li>`).join("")}</ul>`):"";
+  const eqN=i=>lista(r.eq[i]),pts=P(`<h2>${r.ptn?"Pontos":"Senhas acertadas"}</h2>${tabela(Object.fromEntries(r.pe.map((x,i)=>[i,x])),eqN)}`),ROT={ok:"Acertou",pula:"Pulou",inv:"Dica inválida"};
+  const ant=r.ant?P(`<h2>${eqN(r.ant.i)}: ${plural(r.ant.ok,"senha","senhas")}${r.ptn?`, ${plural(r.ant.pts,"ponto","pontos")}`:""}</h2><ul class="lista">${(r.ant.l||[]).map(x=>`<li><span class="n">${esc(x.w)}${r.q?` <span class="tag">${NIV[x.nv]}</span>`:""}</span><span class="tag ${x.x==="ok"?"ok":""}">${ROT[x.x]}${x.pt&&r.ptn?` +${x.pt}`:""}</span></li>`).join("")}</ul>`):"";
   if(r.fase==="fim"){
     const mx=Math.max(...r.pe),v=r.eq.filter((_,i)=>r.pe[i]===mx);
     out.push(["fim",P(`<div class="grande">${mx===0?"Ninguém pontuou":v.length>1?"Empate entre as duplas":`${lista(v[0])} venceram`}</div>`)],["pts",pts],["ant",ant]);return;
@@ -3176,12 +3242,12 @@ senha(r,m,out,jogo,Li){
   const e=eqSenha(r),t=turno(r,m),s=contaSenha(t);
   if(!t.ini){
     const g=e.g===eu;
-    out.push(["pronto",P(`<div class="grande">${e.t.includes(eu)?"É a vez da sua dupla":`Vez de ${lista(e.t)}`}</div><p class="mt"><b>${esc(nome(e.g))}</b> dá as dicas e <b>${lista(e.ad)}</b> ${e.ad.length>1?"adivinham":"adivinha"}. Volta ${e.v+1} de ${r.tot/r.eq.length}.</p>${g?B("iniSenha",`Começar os ${r.tempo} segundos`,"p"):`<p>Esperando ${esc(nome(e.g))} começar.</p>`}`)]);
+    out.push(["pronto",P(`<div class="grande">${e.t.includes(eu)?"É a vez da sua dupla":`Vez de ${lista(e.t)}`}</div><p class="mt"><b>${esc(nome(e.g))}</b> dá as dicas e <b>${lista(e.ad)}</b> ${e.ad.length>1?"adivinham":"adivinha"}. Volta ${e.v+1} de ${r.tot/r.eq.length}.</p>${g?B("iniSenha",`Começar ${r.tempo===120?"os 2 minutos":`os ${r.tempo} segundos`}`,"p"):`<p>Esperando ${esc(nome(e.g))} começar.</p>`}`)]);
     if(!jogo)out.push(fora());
     out.push(["ant",ant],["pts",pts]);
   }else{
-    const fim=t.ini+r.tempo*1000,w=REGRA.senha.palavra(r,s.i),ad=e.ad.includes(eu),acabou=agora()>fim;
-    out.push(["rel",P(`<div class="letra">${relogio(fim)}<span>${plural(s.ok,"acerto","acertos")}</span></div>`)]);
+    const fim=t.ini+r.tempo*1000,sq=REGRA.senha.seq(r,t),at=sq.atual,w=at.w,ad=e.ad.includes(eu),acabou=agora()>fim;
+    out.push(["rel",P(`<div class="letra">${relogio(fim)}<span>${r.ptn?plural(sq.pts,"ponto","pontos"):plural(s.ok,"acerto","acertos")}</span></div>${acabou?"":`<p class="tag mt">Palavra ${NIV[at.nv]}${at.de?`, ${at.n} de ${at.de}`:""}${r.ptn?`, vale ${at.nv+1}`:""}</p>`}`)]);
     if(acabou)out.push(["acab",P(`<div class="grande">Acabou o tempo</div>`)]);
     else if(ad||!jogo)out.push(["adv",P(`<div class="grande">${ad?"Adivinhe a senha":"Partida em andamento"}</div><p class="mt">${ad?`Escute as dicas de ${esc(nome(e.g))} e fale em voz alta.`:"Você entra na próxima."}</p>`)]);
     else{
